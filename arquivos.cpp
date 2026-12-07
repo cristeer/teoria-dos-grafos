@@ -75,6 +75,7 @@ bool ler_arestas_arquivo(
 
 bool ler_grafo_ponderado_direto(
     const string& caminho, int& vertices, lista_adj_ponderada& lista,
+    bool direcionado,
     const chrono::steady_clock::time_point* prazo = nullptr,
     bool* limite_atingido = nullptr) {
     if (limite_atingido != nullptr) *limite_atingido = false;
@@ -130,7 +131,9 @@ bool ler_grafo_ponderado_direto(
             return false;
         }
         lista[aresta.origem].push_back({aresta.destino, aresta.peso});
-        lista[aresta.destino].push_back({aresta.origem, aresta.peso});
+        if (!direcionado) {
+            lista[aresta.destino].push_back({aresta.origem, aresta.peso});
+        }
     }
 
     vertices = quantidade_vertices;
@@ -216,7 +219,8 @@ bool gerar_informacoes_lista(const string &caminhoSaida, int vertices, const lis
 }
 
 
-bool ler_grafo_lista(const string &caminho, int &vertices, lista_adj &lista_adj){
+bool ler_grafo_lista(const string &caminho, int &vertices,
+                     lista_adj &lista_adj, bool direcionado){
     vector<aresta_entrada> arestas;
     if (!ler_arestas_arquivo(caminho, vertices, arestas)) {
         return false;
@@ -225,19 +229,23 @@ bool ler_grafo_lista(const string &caminho, int &vertices, lista_adj &lista_adj)
     lista_adj.assign(vertices + 1, {});
     for (const aresta_entrada& aresta : arestas) {
         lista_adj[aresta.origem].push_back(aresta.destino);
-        lista_adj[aresta.destino].push_back(aresta.origem);
+        if (!direcionado) {
+            lista_adj[aresta.destino].push_back(aresta.origem);
+        }
     }
     return true;
 }
 
-bool ler_grafo_lista(const string& caminho, int& vertices, lista_adj_ponderada& lista) {
-    return ler_grafo_ponderado_direto(caminho, vertices, lista);
+bool ler_grafo_lista(const string& caminho, int& vertices,
+                     lista_adj_ponderada& lista, bool direcionado) {
+    return ler_grafo_ponderado_direto(caminho, vertices, lista, direcionado);
 }
 
 bool ler_grafo_lista_ponderada_ate(
     const string& caminho, int& vertices, lista_adj_ponderada& lista,
-    chrono::steady_clock::time_point prazo, bool& limite_atingido) {
-    if (!ler_grafo_ponderado_direto(caminho, vertices, lista, &prazo,
+    chrono::steady_clock::time_point prazo, bool& limite_atingido,
+    bool direcionado) {
+    if (!ler_grafo_ponderado_direto(caminho, vertices, lista, direcionado, &prazo,
                                     &limite_atingido)) {
         if (!limite_atingido) cerr << "Erro ao ler o grafo: " << caminho << "\n";
         return false;
@@ -311,7 +319,8 @@ bool gerar_informacoes_matriz(const string& caminhoSaida,int vertices,const matr
 }
 
 
-bool ler_grafo_matriz(const string &caminho, int &vertices, matriz_adj &matriz_adj){
+bool ler_grafo_matriz(const string &caminho, int &vertices,
+                      matriz_adj &matriz_adj, bool direcionado){
     vector<aresta_entrada> arestas;
     if (!ler_arestas_arquivo(caminho, vertices, arestas)) {
         return false;
@@ -327,12 +336,15 @@ bool ler_grafo_matriz(const string &caminho, int &vertices, matriz_adj &matriz_a
     matriz_adj.assign(vertices + 1, vector<bool>(vertices + 1, false));
     for (const aresta_entrada& aresta : arestas) {
         matriz_adj[aresta.origem][aresta.destino] = true;
-        matriz_adj[aresta.destino][aresta.origem] = true;
+        if (!direcionado) {
+            matriz_adj[aresta.destino][aresta.origem] = true;
+        }
     }
     return true;
 }
 
-bool ler_grafo_matriz(const string& caminho, int& vertices, matriz_adj_ponderada& matriz) {
+bool ler_grafo_matriz(const string& caminho, int& vertices,
+                      matriz_adj_ponderada& matriz, bool direcionado) {
     vector<aresta_entrada> arestas;
     if (!ler_arestas_arquivo(caminho, vertices, arestas)) {
         return false;
@@ -349,7 +361,9 @@ bool ler_grafo_matriz(const string& caminho, int& vertices, matriz_adj_ponderada
         vertices + 1, celula_matriz_ponderada{false, 0.0}));
     for (const aresta_entrada& aresta : arestas) {
         matriz[aresta.origem][aresta.destino] = {true, aresta.peso};
-        matriz[aresta.destino][aresta.origem] = {true, aresta.peso};
+        if (!direcionado) {
+            matriz[aresta.destino][aresta.origem] = {true, aresta.peso};
+        }
     }
     return true;
 }

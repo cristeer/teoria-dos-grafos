@@ -7,7 +7,7 @@
 #include <unordered_map>
 
 namespace {
-bool executar_estudo_rede_colaboracao() {
+bool executar_estudo_rede_colaboracao(bool direcionado) {
     struct destino_pesquisador {
         string nome_enunciado;
         string nome_cadastro;
@@ -28,7 +28,7 @@ bool executar_estudo_rede_colaboracao() {
     int vertices = 0;
     lista_adj_ponderada adj;
     cout << "Carregando a rede de colaboracao...\n";
-    if (!ler_grafo_lista(arquivo_grafo, vertices, adj)) return false;
+    if (!ler_grafo_lista(arquivo_grafo, vertices, adj, direcionado)) return false;
 
     vector<string> nomes(vertices + 1);
     unordered_map<string, int> ids_pesquisados;
@@ -177,7 +177,8 @@ bool executar_estudo_rede_colaboracao() {
 // Lê o grafo, pergunta origem/destino, roda o Dijkstra com a estrutura escolhida
 // e grava a árvore de caminhos mínimos. O algoritmo é o MESMO para as duas
 // estruturas; só muda o tipo_fila (veja algoritmos.cpp).
-bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir){
+bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir,
+                      bool direcionado){
     int vertices = 0, vertice_inicial = 1, vertice_destino = 1;
     lista_adj_ponderada lista;
 
@@ -188,7 +189,7 @@ bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir)
     }
 
     cout << "=== Dijkstra com " << (tipo_fila == FILA_HEAP ? "Heap" : "Vetor") << " ===\n";
-    if (!ler_grafo_lista(caminho, vertices, lista)){
+    if (!ler_grafo_lista(caminho, vertices, lista, direcionado)){
         return false;
     }
     cout << "Numero de vertices: " << vertices << "\n";
@@ -252,15 +253,15 @@ bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir)
     return true;
 }
 
-void DijkstraVetor(string caminho, string saida, int imprimir){
-    executarDijkstra(caminho, saida, FILA_VETOR, imprimir);
+void DijkstraVetor(string caminho, string saida, int imprimir, bool direcionado){
+    executarDijkstra(caminho, saida, FILA_VETOR, imprimir, direcionado);
 }
 
-void DijkstraHeap(string caminho, string saida, int imprimir){
-    executarDijkstra(caminho, saida, FILA_HEAP, imprimir);
+void DijkstraHeap(string caminho, string saida, int imprimir, bool direcionado){
+    executarDijkstra(caminho, saida, FILA_HEAP, imprimir, direcionado);
 }
 
-void gcpMenu(){
+void gcpMenu(bool direcionado){
     string caminho = "", saida = "";
     int tipo_entrada = 0, select = 0, imprimir = 0;
 
@@ -297,7 +298,7 @@ void gcpMenu(){
     } while (tipo_entrada < 0 || tipo_entrada > 4);
 
     if (tipo_entrada == 3) {
-        executar_estudo_rede_colaboracao();
+        executar_estudo_rede_colaboracao(direcionado);
         return;
     }
 
@@ -329,7 +330,6 @@ void gcpMenu(){
         goto grafo;
     }
 
-    
     // caminhos e arquivos de saída (pastas criadas em gera_pastas())
     caminho = "instancias/grafo_W_" + to_string(select) + ".txt";
     string pasta_saida = (tipo_entrada == 1) ? "Saidas/Dijkstra/Vetor/" : "Saidas/Dijkstra/Heap/";
@@ -339,11 +339,11 @@ void gcpMenu(){
 
     switch (tipo_entrada){
         case 1:{
-            DijkstraVetor(caminho, saida, imprimir);
+            DijkstraVetor(caminho, saida, imprimir, direcionado);
         }break;
 
         case 2:{
-            DijkstraHeap(caminho, saida, imprimir);
+            DijkstraHeap(caminho, saida, imprimir, direcionado);
         }break;
     }
 }
