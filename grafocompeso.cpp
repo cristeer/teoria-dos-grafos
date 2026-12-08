@@ -6,6 +6,7 @@
 #include <iomanip>
 #include <unordered_map>
 
+
 namespace {
 bool executar_estudo_rede_colaboracao() {
     struct destino_pesquisador {
@@ -268,15 +269,22 @@ void DijkstraHeap(string caminho, string saida, int imprimir){
 //=========================================================================================================================
 
 
-void BellmanFord(const string& caminho, const string& saida, int imprimir) {
-    // Implementação do algoritmo de Bellman-Ford
-    // ...
+void BellmanFordMenu(const string& caminho, const string& saida) {
+    cout << "\n=== Informe a ORIGEM ===\n";
+    int origem;
+    cin >> origem;
+
+    cout << "\n=== Informe o DESTINO ===\n";
+    int destino;
+    cin >> destino;
+    system("cls");
+
+    belman_ford(caminho, saida, origem, destino);
 }
 
 
-void FordFulkerson(const string& caminho, const string& saida, int imprimir) {
-    // Implementação do algoritmo de Ford-Fulkerson
-    // ...
+void FordFulkerson(const string& caminho, const string& saida) {
+    ford_fulkerson(caminho, saida);
 }
 
 
@@ -418,11 +426,11 @@ void gcpMenu(bool direcionado){
     if (direcionado) {
         switch (tipo_entrada){
         case 1:{
-            BellmanFord(caminho, saida, imprimir);
+            BellmanFordMenu(caminho, saida);
         }break;
 
         case 2:{
-            FordFulkerson(caminho, saida, imprimir);
+            FordFulkerson(caminho, saida);
         }break;
         }//fim switch
     } else {

@@ -149,6 +149,9 @@ void gera_pastas(){
     filesystem::create_directories("Saidas/Dijkstra/Vetor");
     filesystem::create_directories("Saidas/Dijkstra/Heap");
 
+    filesystem::create_directories("Saidas/BellmanFord");
+    filesystem::create_directories("Saidas/FordFulkerson");
+
 }
 
 //=================== LISTA DE ADJACENCIA =================

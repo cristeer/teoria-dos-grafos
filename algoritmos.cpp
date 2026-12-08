@@ -3,6 +3,9 @@
 
 
 int UNVISITED = -1;
+static const int VERTICE_ALVO = 1;
+static const bool IMPRIMIR_CAMINHOS = false;
+
 
 
 void registrarTempo(int verticeInicial, long long tempo){
@@ -528,3 +531,238 @@ bool salvar_dijkstra(const string& caminho_saida, int vertices, int s,
     arq.close();
     return true;
 }
+
+//=====================================================================
+//                    ALGORITMOS PARA GRAFOS DIRECIONADOS COM PESO
+//=====================================================================
+
+namespace {
+constexpr double INF = numeric_limits<double>::infinity();
+constexpr double EPS = 1e-9;  // tolerância p/ comparações de double
+constexpr int INTERVALO_CHECAGEM = 10;
+
+struct ArestaEntrando {  // aresta origem -> (vértice dono da lista)
+    int origem;
+    double peso;
+};
+}  // fim do namespace
+
+
+void belman_ford(const string& caminho, const string& saida, int origem, int destino) {
+    // ------------------------- Leitura do grafo -------------------------
+    ifstream arq(caminho);
+    if (!arq.is_open()) {
+        cerr << "Erro: nao foi possivel abrir a entrada: " << caminho << "\n";
+        return;
+    }
+
+    int n;
+    if (!(arq >> n) || n <= 0) {
+        cerr << "Erro: quantidade de vertices invalida em " << caminho << "\n";
+        return;
+    }
+
+    const int s = origem, t = destino;
+    if (s < 1 || s > n || t < 1 || t > n) {
+        cerr << "Erro: origem (" << s << ") e destino (" << t
+             << ") devem estar no intervalo [1, " << n << "]\n";
+        return;
+    }
+
+    vector<int> eu, ev;
+    vector<double> ew;
+    {
+        int u, v;
+        double w;
+        while (arq >> u >> v >> w) {
+            if (u < 1 || u > n || v < 1 || v > n) continue;  // ignora linha inválida
+            eu.push_back(u);
+            ev.push_back(v);
+            ew.push_back(w);
+        }
+    }
+    arq.close();
+    const size_t m = eu.size();
+
+    // Grafo reverso em formato CSR: para cada w, as arestas (v -> w) que entram.
+    vector<size_t> inicio(n + 2, 0);
+    for (size_t i = 0; i < m; ++i) inicio[ev[i] + 1]++;
+    for (int v = 1; v <= n + 1; ++v) inicio[v] += inicio[v - 1];
+
+    vector<ArestaEntrando> entrando(m);
+    {
+        vector<size_t> pos(inicio.begin(), inicio.end());
+        for (size_t i = 0; i < m; ++i) entrando[pos[ev[i]]++] = {eu[i], ew[i]};
+    }
+    vector<int>().swap(eu);
+    vector<int>().swap(ev);
+    vector<double>().swap(ew);
+
+    // ------------------------- Bellman-Ford -------------------------
+    vector<double> M(n + 1, INF);  // M[v]: menor custo v -> t conhecido
+    vector<int> prox(n + 1, -1);   // prox[v]: próximo vértice no caminho v -> t
+    vector<int> marca(n + 1, 0);   // rodada em que v entrou na lista de ativos
+
+    vector<int> atuais, proximos;
+    M[t] = 0.0;
+    atuais.push_back(t);
+
+    int rodada = 0;
+    int noDoCiclo = -1;
+    bool cicloNegativo = false;
+
+    // Ciclo na árvore de sucessores prox[] => ciclo negativo (O(n)).
+    vector<int> visita(n + 1, 0);
+    auto achaCiclo = [&]() -> int {
+        fill(visita.begin(), visita.end(), 0);
+        for (int a = 1; a <= n; ++a) {
+            if (visita[a]) continue;
+            int x = a;
+            while (x != -1 && visita[x] == 0) {
+                visita[x] = a;
+                x = prox[x];
+            }
+            if (x != -1 && visita[x] == a) return x;
+        }
+        return -1;
+    };
+
+    while (!atuais.empty()) {
+        ++rodada;
+        proximos.clear();
+
+        for (int w : atuais) {
+            const double mw = M[w];
+            for (size_t k = inicio[w]; k < inicio[w + 1]; ++k) {
+                const int v = entrando[k].origem;
+                const double nova = mw + entrando[k].peso;
+                if (nova < M[v] - EPS) {
+                    M[v] = nova;
+                    prox[v] = w;
+                    if (marca[v] != rodada) {
+                        marca[v] = rodada;
+                        proximos.push_back(v);
+                    }
+                }
+            }
+        }
+
+        if (!proximos.empty() && rodada >= n) {
+            cicloNegativo = true;
+            noDoCiclo = achaCiclo();
+            break;
+        }
+        if (!proximos.empty() && rodada % INTERVALO_CHECAGEM == 0) {
+            noDoCiclo = achaCiclo();
+            if (noDoCiclo != -1) {
+                cicloNegativo = true;
+                break;
+            }
+        }
+        atuais.swap(proximos);
+    }
+
+    // ------------------------- Saída -------------------------
+    ofstream out(saida);
+    if (!out.is_open()) {
+        cerr << "Erro: nao foi possivel criar a saida: " << saida << "\n";
+        return;
+    }
+    out << fixed << setprecision(6);
+    cout << fixed << setprecision(6);
+
+    // Caminho v -> t seguindo prox[]
+    auto caminhoStr = [&](int v) {
+        ostringstream ss;
+        int x = v, passos = 0;
+        ss << x;
+        while (x != t && passos++ < n) {
+            x = prox[x];
+            ss << " -> " << x;
+        }
+        return ss.str();
+    };
+
+    // Resultado principal (origem -> destino) montado como texto
+    ostringstream res;
+    res << fixed << setprecision(6);
+    res << "Bellman-Ford | vertices: " << n << " | arestas: " << m << " | rodadas: " << rodada
+        << "\n";
+    res << "Origem: " << s << " | Destino: " << t << "\n";
+
+    vector<char> afetado(n + 1, 0);  // vértices que alcançam o ciclo detectado
+    if (cicloNegativo) {
+        res << "CICLO NEGATIVO: SIM\n";
+        if (noDoCiclo != -1) {
+            vector<int> ciclo;
+            int x = noDoCiclo;
+            do {
+                ciclo.push_back(x);
+                x = prox[x];
+            } while (x != noDoCiclo && x != -1 && (int)ciclo.size() <= n);
+            res << "Ciclo (no sentido das arestas): ";
+            for (int v : ciclo) res << v << " -> ";
+            res << noDoCiclo << "\n";
+
+            // BFS no grafo reverso a partir do ciclo.
+            vector<int> fila{noDoCiclo};
+            afetado[noDoCiclo] = 1;
+            for (size_t i = 0; i < fila.size(); ++i) {
+                int w = fila[i];
+                for (size_t k = inicio[w]; k < inicio[w + 1]; ++k) {
+                    int v = entrando[k].origem;
+                    if (!afetado[v]) {
+                        afetado[v] = 1;
+                        fila.push_back(v);
+                    }
+                }
+            }
+        }
+        if (afetado[s])
+            res << "Distancia " << s << " -> " << t
+                << ": -INF (a origem alcanca um ciclo negativo)\n";
+        else
+            res << "Distancia " << s << " -> " << t
+                << ": indeterminada (ha ciclo negativo no grafo; a origem nao alcanca o ciclo "
+                   "detectado)\n";
+    } else {
+        res << "CICLO NEGATIVO: NAO\n";
+        if (M[s] == INF)
+            res << "Distancia " << s << " -> " << t << ": INF (nao existe caminho)\n";
+        else
+            res << "Distancia " << s << " -> " << t << ": " << M[s] << "\n"
+                << "Caminho: " << caminhoStr(s) << "\n";
+    }
+
+    cout << "\n" << res.str();
+    out << res.str();
+
+    if (cicloNegativo) {
+        out << "\nComo ha ciclo negativo, as demais distancias nao sao bem definidas.\n";
+        out.close();
+        cout << "Saida: " << saida << "\n";
+        return;
+    }
+
+    // Todos os vértices: distância até t, árvore (próximo vértice) e caminho
+    out << "\nFormato: vertice | distancia ate " << t << " | proximo vertice"
+        << (IMPRIMIR_CAMINHOS ? " | caminho" : "") << "\n";
+    for (int v = 1; v <= n; ++v) {
+        out << v << " | ";
+        if (M[v] == INF) {
+            out << "INF | -" << (IMPRIMIR_CAMINHOS ? " | sem caminho" : "") << "\n";
+            continue;
+        }
+        out << M[v] << " | " << (v == t ? string("-") : to_string(prox[v]));
+        if (IMPRIMIR_CAMINHOS) out << " | " << caminhoStr(v);
+        out << "\n";
+    }
+    out.close();
+    cout << "Saida: " << saida << "\n";
+}
+void ford_fulkerson(const string& caminho, const string& saida) {
+    // Implementação do algoritmo de Ford-Fulkerson
+    // ...
+}
+
+

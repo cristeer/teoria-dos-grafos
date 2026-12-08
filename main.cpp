@@ -16,7 +16,8 @@ int main(){
         cout << "{|-------------------------------------------|}" << "\n";
         cout << "{| 1 - GRAFO DIRECIONADO                     |}" << "\n";
         cout << "{| 0 - GRAFO NAO DIRECIONADO                 |}" << "\n";
-        cout << "{|-------------------------------------------|}" << "\n";
+        cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
+
         cin >> opcao_direcionado;
         while (opcao_direcionado != 0 && opcao_direcionado != 1) {
             cout << "Opcao invalida. Informe 1 ou 0:";
@@ -44,10 +45,10 @@ int main(){
                 }
             
                 cout << "\n=============================================";
-                //cout << "\nPressione ENTER para voltar ao menu...";
-                //cin.ignore();
-                //cin.get();
-        }
+                cout << "\nPressione ENTER para voltar ao menu...";
+                cin.ignore();
+                cin.get();
+            }
 
     } while (tipo_peso != 0);
 

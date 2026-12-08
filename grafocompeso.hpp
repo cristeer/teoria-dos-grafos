@@ -14,16 +14,9 @@ void DijkstraHeap(string caminho, string saida, int imprimir);
 
 // Para grafos DIRECIONADOS com peso =========================================================
 
-void BellmanFord(const string& caminho, const string& saida, int imprimir) {
-    // Implementação do algoritmo de Bellman-Ford
-    // ...
-}
+void BellmanFordMenu(const string& caminho, const string& saida);
 
-
-void FordFulkerson(const string& caminho, const string& saida, int imprimir) {
-    // Implementação do algoritmo de Ford-Fulkerson
-    // ...
-}
+void FordFulkerson(const string& caminho, const string& saida);
 
 int gcpmenu01(int tipo_entrada, bool direcionado);
 
