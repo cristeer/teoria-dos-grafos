@@ -7,7 +7,7 @@
 #include <unordered_map>
 
 namespace {
-bool executar_estudo_rede_colaboracao(bool direcionado) {
+bool executar_estudo_rede_colaboracao() {
     struct destino_pesquisador {
         string nome_enunciado;
         string nome_cadastro;
@@ -28,7 +28,7 @@ bool executar_estudo_rede_colaboracao(bool direcionado) {
     int vertices = 0;
     lista_adj_ponderada adj;
     cout << "Carregando a rede de colaboracao...\n";
-    if (!ler_grafo_lista(arquivo_grafo, vertices, adj, direcionado)) return false;
+    if (!ler_grafo_lista(arquivo_grafo, vertices, adj)) return false;
 
     vector<string> nomes(vertices + 1);
     unordered_map<string, int> ids_pesquisados;
@@ -177,8 +177,7 @@ bool executar_estudo_rede_colaboracao(bool direcionado) {
 // Lê o grafo, pergunta origem/destino, roda o Dijkstra com a estrutura escolhida
 // e grava a árvore de caminhos mínimos. O algoritmo é o MESMO para as duas
 // estruturas; só muda o tipo_fila (veja algoritmos.cpp).
-bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir,
-                      bool direcionado){
+bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir){
     int vertices = 0, vertice_inicial = 1, vertice_destino = 1;
     lista_adj_ponderada lista;
 
@@ -189,7 +188,7 @@ bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir,
     }
 
     cout << "=== Dijkstra com " << (tipo_fila == FILA_HEAP ? "Heap" : "Vetor") << " ===\n";
-    if (!ler_grafo_lista(caminho, vertices, lista, direcionado)){
+    if (!ler_grafo_lista(caminho, vertices, lista)){
         return false;
     }
     cout << "Numero de vertices: " << vertices << "\n";
@@ -253,27 +252,53 @@ bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir,
     return true;
 }
 
-void DijkstraVetor(string caminho, string saida, int imprimir, bool direcionado){
-    executarDijkstra(caminho, saida, FILA_VETOR, imprimir, direcionado);
+void DijkstraVetor(string caminho, string saida, int imprimir){
+    executarDijkstra(caminho, saida, FILA_VETOR, imprimir);
 }
 
-void DijkstraHeap(string caminho, string saida, int imprimir, bool direcionado){
-    executarDijkstra(caminho, saida, FILA_HEAP, imprimir, direcionado);
+void DijkstraHeap(string caminho, string saida, int imprimir){
+    executarDijkstra(caminho, saida, FILA_HEAP, imprimir);
 }
 
-void gcpMenu(bool direcionado){
-    string caminho = "", saida = "";
-    int tipo_entrada = 0, select = 0, imprimir = 0;
 
-    ofstream arquivo("Agrupamento-Tempo-Dikstra.txt", ios::app);
-    if (!arquivo.is_open()){
-        cerr << "Erro ao abrir o arquivo: " << endl;
-        return;
-    }
 
-    do{
-    grafo:
+//=========================================================================================================================
+//=========================================================================================================================
+//=========================================================================================================================
+//=========================================================================================================================
+
+
+void BellmanFord(const string& caminho, const string& saida, int imprimir) {
+    // Implementação do algoritmo de Bellman-Ford
+    // ...
+}
+
+
+void FordFulkerson(const string& caminho, const string& saida, int imprimir) {
+    // Implementação do algoritmo de Ford-Fulkerson
+    // ...
+}
+
+
+
+int gcpmenu01 (int tipo_entrada, bool direcionado){
+    if (direcionado) {
         system("cls"); // se for no linux/mac, trocar por "clear"
+        cout << "\n";
+        cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
+        cout << "{|   G R A F O S   D I R E C I O N A D O S   |}" << "\n";
+        cout << "{|              C O M   P E S O              |}" << "\n";
+        cout << "{|-------------------------------------------|}" << "\n";
+        cout << "{| 1 - Bellman-Ford                          |}" << "\n";
+        cout << "{| 2 - Ford-Fulkerson                        |}" << "\n";
+        cout << "{|-------------------------------------------|}" << "\n";
+        cout << "{| 3 - Opcoes                                |}" << "\n";
+        cout << "{| 0 - Sair                                  |}" << "\n";
+        cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
+        cout << "Escolha uma opcao: ";
+        cin >> tipo_entrada;
+    } else {
+    system("cls"); // se for no linux/mac, trocar por "clear"
         cout << "\n";
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
         cout << "{|       G R A F O S   C O M   P E S O       |}" << "\n";
@@ -287,27 +312,30 @@ void gcpMenu(bool direcionado){
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
         cout << "Escolha uma opcao: ";
         cin >> tipo_entrada;
-
-        if (tipo_entrada == 4){
-            cout << "\nQuer imprimir o grafo gerado ao final?\n";
-            cout << "  1 - Sim.\n";
-            cout << "  0 - Nao.\n";
-            cin >> imprimir;
-            tipo_entrada = -1;
-        }
-    } while (tipo_entrada < 0 || tipo_entrada > 4);
-
-    if (tipo_entrada == 3) {
-        executar_estudo_rede_colaboracao(direcionado);
-        return;
     }
+return tipo_entrada;
+}
 
-    if (tipo_entrada == 0){
-        cout << "Saindo...\n";
-        return;
-    }
 
-    do{
+int gcpmenu02 (int tipoentrada, bool direcionado){
+    int select = 0;
+    if (direcionado) {
+        system("cls");
+        cout << "\n";
+        cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
+        cout << "{|               G R A F O S                 |}" << "\n";
+        cout << "{|-------------------------------------------|}" << "\n";
+        cout << "{| 1 - Grafo 01  (~550000   / 550 Mil)       |}" << "\n";
+        cout << "{| 2 - Grafo 02  (~825000   / 825 Mil)       |}" << "\n";
+        cout << "{| 3 - Grafo 03  (6000000  / 6 milhões)      |}" << "\n";
+        cout << "{| 4 - Grafo 04  (muitos / NAD Milhão)       |}" << "\n";
+        cout << "{| 5 - Grafo 05  (muita-coisa / NAD Milhões) |}" << "\n";
+        cout << "{|-------------------------------------------|}" << "\n";
+        cout << "{| 0 - Sair                                  |}" << "\n";
+        cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
+        cout << "Escolha o grafo: ";
+        cin >> select;
+    } else {
         system("cls");
         cout << "\n";
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
@@ -323,6 +351,50 @@ void gcpMenu(bool direcionado){
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
         cout << "Escolha o grafo: ";
         cin >> select;
+    }
+return select;
+}
+
+
+
+void gcpMenu(bool direcionado){
+    string caminho = "", saida = "";
+    int tipo_entrada = 0, select = 0, imprimir = 0;
+    ofstream arquivo;
+
+    if (direcionado) {arquivo.open("Agrupamento-Tempo-Direcionados.txt", ios::app);}
+    else {arquivo.open("Agrupamento-Tempo-Dikstra.txt", ios::app);}
+    if (!arquivo.is_open()){
+        cerr << "Erro ao abrir o arquivo: " << endl;
+        return;
+    }
+
+    do{
+    grafo:
+        tipo_entrada = gcpmenu01(tipo_entrada, direcionado);
+
+        if (tipo_entrada == 4){
+            cout << "\nQuer imprimir o grafo gerado ao final?\n";
+            cout << "  1 - Sim.\n";
+            cout << "  0 - Nao.\n";
+            cin >> imprimir;
+            tipo_entrada = -1;
+        }
+
+    } while (tipo_entrada < 0 || tipo_entrada > 4);
+
+    if (tipo_entrada == 3) {
+        executar_estudo_rede_colaboracao();
+        return;
+    }
+
+    if (tipo_entrada == 0){
+        cout << "Saindo...\n";
+        return;
+    }
+
+    do{
+        select = gcpmenu02(select, direcionado);
     } while (select < 0 || select > 5);
 
     if (select == 0){
@@ -330,20 +402,38 @@ void gcpMenu(bool direcionado){
         goto grafo;
     }
 
+    if (direcionado) {
+    caminho = "instancias/grafo_N_" + to_string(select) + ".txt";
+    string pasta_saida = (tipo_entrada == 1) ? "Saidas/BellmanFord/" : "Saidas/FordFulkerson/";
+    saida = pasta_saida + "grafo_N_" + to_string(select) + "_" + (tipo_entrada == 1 ? "bellmanford.txt" : "fordfulkerson.txt");
+    } else {
     // caminhos e arquivos de saída (pastas criadas em gera_pastas())
     caminho = "instancias/grafo_W_" + to_string(select) + ".txt";
     string pasta_saida = (tipo_entrada == 1) ? "Saidas/Dijkstra/Vetor/" : "Saidas/Dijkstra/Heap/";
     saida = pasta_saida + "grafo_W_" + to_string(select) + "_dijkstra.txt";
+    }
 
     system("cls");
 
-    switch (tipo_entrada){
+    if (direcionado) {
+        switch (tipo_entrada){
         case 1:{
-            DijkstraVetor(caminho, saida, imprimir, direcionado);
+            BellmanFord(caminho, saida, imprimir);
         }break;
 
         case 2:{
-            DijkstraHeap(caminho, saida, imprimir, direcionado);
+            FordFulkerson(caminho, saida, imprimir);
         }break;
-    }
+        }//fim switch
+    } else {
+        switch (tipo_entrada){
+        case 1:{
+            DijkstraVetor(caminho, saida, imprimir);
+        }break;
+
+        case 2:{
+            DijkstraHeap(caminho, saida, imprimir);
+        }break;
+        }//fim switch
+    }//fim else
 }

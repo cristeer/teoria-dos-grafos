@@ -19,7 +19,6 @@ struct opcoes_benchmark {
     int limite_minutos = 60;
     uint32_t semente = random_device{}();
     bool somente_heap = false;
-    bool direcionado = false;
     string arquivo_saida = "resultados_dijkstra.txt";
     vector<string> grafos;
 };
@@ -28,8 +27,7 @@ void imprimir_uso(const char* programa) {
     cout << "Uso: " << programa
          << " [--k 1..20] [--seed numero] [--max-vertices numero]"
             " [--time-limit-minutes numero]"
-            " [--heap-only] [--directed] [--output arquivo.txt]"
-            " [arquivo_grafo ...]\n"
+            " [--heap-only] [--output arquivo.txt] [arquivo_grafo ...]\n"
          << "Sem arquivos informados, usa instancias/grafo_W_1.txt ate"
             " instancias/grafo_W_5.txt.\n"
          << "--max-vertices 0 remove o limite (nao recomendado para a fila"
@@ -37,9 +35,7 @@ void imprimir_uso(const char* programa) {
          << "--time-limit-minutes define o tempo maximo por grafo"
             " (padrao: 60 minutos).\n"
          << "--heap-only executa somente a fila heap, sem dividir o limite"
-            " com o vetor.\n"
-         << "--directed interpreta cada linha como arco origem -> destino;"
-            " sem essa opcao, o grafo e nao direcionado.\n";
+            " com o vetor.\n";
 }
 
 bool ler_opcoes(int argc, char* argv[], opcoes_benchmark& opcoes) {
@@ -47,10 +43,6 @@ bool ler_opcoes(int argc, char* argv[], opcoes_benchmark& opcoes) {
         const string argumento = argv[i];
         if (argumento == "--heap-only") {
             opcoes.somente_heap = true;
-            continue;
-        }
-        if (argumento == "--directed") {
-            opcoes.direcionado = true;
             continue;
         }
         if (argumento == "--k" || argumento == "--seed" ||
@@ -183,8 +175,7 @@ bool processar_grafo(const string& caminho, int vertices_declarados,
     bool limite_atingido = false;
     cout << "Carregando e preparando " << caminho << "...\n" << flush;
     if (!ler_grafo_lista_ponderada_ate(caminho, vertices, adj,
-                                       prazo_grafo, limite_atingido,
-                                       opcoes.direcionado)) {
+                                       prazo_grafo, limite_atingido)) {
         if (limite_atingido) {
             saida << "Grafo: " << caminho
                   << " | limite deste grafo atingido durante leitura/construcao;"
@@ -302,8 +293,7 @@ bool processar_grafo(const string& caminho, int vertices_declarados,
         : 0.0;
     size_t quantidade_arcos = 0;
     for (int u = 1; u <= vertices; ++u) quantidade_arcos += adj[u].size();
-    const size_t arestas = opcoes.direcionado
-        ? quantidade_arcos : quantidade_arcos / 2;
+    const size_t arestas = quantidade_arcos / 2;
     const double aceleracao = !opcoes.somente_heap &&
                                       vetor_interrompidas == 0 &&
                                       heap_interrompidas == 0 &&
@@ -313,7 +303,6 @@ bool processar_grafo(const string& caminho, int vertices_declarados,
         ? media_vetor_ms / media_heap_ms : 0.0;
 
     saida << "Grafo: " << caminho << '\n'
-          << "Direcionado: " << (opcoes.direcionado ? "sim" : "nao") << '\n'
           << "Vertices: " << vertices << " | Arestas: " << arestas
           << " | Origens solicitadas: " << k << '\n'
           << "Origens sorteadas (ordem das buscas): "

@@ -2,15 +2,13 @@
 #include "arquivos.hpp"
 #include "algoritmos.hpp"
 
-void MatrizDeAdjasencia(string caminho, string saida, string saida_bfs,
-                        string saida_dfs, string saida_componentes, int imprimir,
-                        bool direcionado){
+void MatrizDeAdjasencia(string caminho, string saida, string saida_bfs, string saida_dfs, string saida_componentes, int imprimir){
     int vertices = 0, vertice_inicial = 1, vertice_destino = 1;
 
     cout << "=== Lendo com Matriz de Adjacencia ===" << "\n";
     matriz_adj matriz;
 
-    if (ler_grafo_matriz(caminho, vertices, matriz, direcionado)){
+    if (ler_grafo_matriz(caminho, vertices, matriz)){
         cout << "Numero de vertices: " << vertices << "\n";
 
         vector<vector<int>> cc = cc_matriz(vertices, matriz);
@@ -75,15 +73,13 @@ void MatrizDeAdjasencia(string caminho, string saida, string saida_bfs,
     }
 }
 
-void ListaDeAdjacencia(string caminho, string saida, string saida_bfs,
-                       string saida_dfs, string saida_componentes, int imprimir,
-                       bool direcionado){
+void ListaDeAdjacencia(string caminho, string saida, string saida_bfs, string saida_dfs, string saida_componentes, int imprimir){
     int vertices = 0, vertice_inicial = 1, vertice_destino = 1;
 
     cout << "=== Lendo com Lista de Adjacencia ===" << endl;
     lista_adj lista;
 
-    if (ler_grafo_lista(caminho, vertices, lista, direcionado)){
+    if (ler_grafo_lista(caminho, vertices, lista)){
         cout << "Numero de vertices: " << vertices << "\n";
 
         vector<vector<int>> cc = cc_lista(vertices, lista);
@@ -216,13 +212,11 @@ void gspMenu(bool direcionado){
 
         switch (tipo_entrada){
         case 1:{
-            MatrizDeAdjasencia(caminho, saida, saida_bfs, saida_dfs,
-                               saida_componentes, imprimir, direcionado);
+            MatrizDeAdjasencia(caminho, saida, saida_bfs, saida_dfs, saida_componentes, imprimir);
         }break;
 
         case 2:{
-            ListaDeAdjacencia(caminho, saida, saida_bfs, saida_dfs,
-                              saida_componentes, imprimir, direcionado);
+            ListaDeAdjacencia(caminho, saida, saida_bfs, saida_dfs, saida_componentes, imprimir);
         }break;
     }
 
