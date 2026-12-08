@@ -1,5 +1,6 @@
 #include "algoritmos.hpp"
 #include <algorithm>
+#include <cmath>
 
 
 int UNVISITED = -1;
@@ -532,6 +533,7 @@ bool salvar_dijkstra(const string& caminho_saida, int vertices, int s,
     return true;
 }
 
+
 //=====================================================================
 //                    ALGORITMOS PARA GRAFOS DIRECIONADOS COM PESO
 //=====================================================================
@@ -760,9 +762,98 @@ void belman_ford(const string& caminho, const string& saida, int origem, int des
     out.close();
     cout << "Saida: " << saida << "\n";
 }
-void ford_fulkerson(const string& caminho, const string& saida) {
-    // Implementação do algoritmo de Ford-Fulkerson
-    // ...
+
+
+bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
+                    vector<vector<double>>& dist,
+                    vector<vector<int>>& pai,
+                    bool& tem_ciclo_negativo) {
+    tem_ciclo_negativo = false;
+    dist.clear();
+    pai.clear();
+    if (vertices <= 0 || adj.size() <= static_cast<size_t>(vertices)) {
+        return false;
+    }
+
+    for (int u = 1; u <= vertices; ++u) {
+        for (const aresta_ponderada& aresta : adj[u]) {
+            if (aresta.destino < 1 || aresta.destino > vertices ||
+                !std::isfinite(aresta.peso)) {
+                return false;
+            }
+        }
+    }
+
+    dist.assign(vertices + 1, vector<double>(vertices + 1, INF_DIST));
+    pai.assign(vertices + 1, vector<int>(vertices + 1, -1));
+    for (int i = 1; i <= vertices; ++i) {
+        dist[i][i] = 0.0;
+        pai[i][i] = 0;
+        for (const aresta_ponderada& aresta : adj[i]) {
+            if (aresta.peso < dist[i][aresta.destino]) {
+                dist[i][aresta.destino] = aresta.peso;
+                pai[i][aresta.destino] = i;
+            }
+        }
+    }
+
+    for (int k = 1; k <= vertices; ++k) {
+        for (int i = 1; i <= vertices; ++i) {
+            if (dist[i][k] == INF_DIST) continue;
+            for (int j = 1; j <= vertices; ++j) {
+                if (dist[k][j] == INF_DIST) continue;
+                const double nova_distancia = dist[i][k] + dist[k][j];
+                if (nova_distancia < dist[i][j]) {
+                    dist[i][j] = nova_distancia;
+                    pai[i][j] = pai[k][j];
+                }
+            }
+        }
+    }
+
+    for (int k = 1; k <= vertices; ++k) {
+        if (dist[k][k] >= 0.0) continue;
+        tem_ciclo_negativo = true;
+        for (int i = 1; i <= vertices; ++i) {
+            if (dist[i][k] == INF_DIST) continue;
+            for (int j = 1; j <= vertices; ++j) {
+                if (dist[k][j] != INF_DIST) {
+                    dist[i][j] = -INF_DIST;
+                    pai[i][j] = -1;
+                }
+            }
+        }
+    }
+
+    return true;
 }
 
+vector<int> caminho_minimo_floyd(const vector<vector<double>>& dist,
+                                 const vector<vector<int>>& pai,
+                                 int origem, int destino) {
+    const size_t n = dist.size();
+    if (origem < 1 || destino < 1 ||
+        static_cast<size_t>(origem) >= n ||
+        static_cast<size_t>(destino) >= n ||
+        pai.size() != n || dist[origem].size() != n ||
+        pai[origem].size() != n ||
+        dist[origem][destino] == INF_DIST ||
+        dist[origem][destino] == -INF_DIST) {
+        return {};
+    }
 
+    vector<int> caminho;
+    int atual = destino;
+    for (size_t passos = 0; passos <= n; ++passos) {
+        caminho.push_back(atual);
+        if (atual == origem) {
+            reverse(caminho.begin(), caminho.end());
+            return caminho;
+        }
+        atual = pai[origem][atual];
+        if (atual < 1 || static_cast<size_t>(atual) >= n) {
+            return {};
+        }
+    }
+    return {};
+}

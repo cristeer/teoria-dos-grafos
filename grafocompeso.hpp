@@ -16,7 +16,7 @@ void DijkstraHeap(string caminho, string saida, int imprimir);
 
 void BellmanFordMenu(const string& caminho, const string& saida);
 
-void FordFulkerson(const string& caminho, const string& saida);
+void FloydWarshallMenu(const string& caminho, const string& saida);
 
 int gcpmenu01(int tipo_entrada, bool direcionado);
 

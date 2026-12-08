@@ -150,7 +150,7 @@ void gera_pastas(){
     filesystem::create_directories("Saidas/Dijkstra/Heap");
 
     filesystem::create_directories("Saidas/BellmanFord");
-    filesystem::create_directories("Saidas/FordFulkerson");
+    filesystem::create_directories("Saidas/FloydWarshall");
 
 }
 

@@ -282,11 +282,11 @@ void BellmanFordMenu(const string& caminho, const string& saida) {
     belman_ford(caminho, saida, origem, destino);
 }
 
-
-void FordFulkerson(const string& caminho, const string& saida) {
-    ford_fulkerson(caminho, saida);
+void FloydWarshallMenu(const string& caminho, const string& saida) {
+    cout << "\nFloyd-Warshall selecionado para: " << caminho << "\n"
+         << "A execucao das consultas e a media de 10 rodadas ainda serao implementadas.\n"
+         << "Arquivo de saida planejado: " << saida << "\n";
 }
-
 
 
 int gcpmenu01 (int tipo_entrada, bool direcionado){
@@ -298,7 +298,7 @@ int gcpmenu01 (int tipo_entrada, bool direcionado){
         cout << "{|              C O M   P E S O              |}" << "\n";
         cout << "{|-------------------------------------------|}" << "\n";
         cout << "{| 1 - Bellman-Ford                          |}" << "\n";
-        cout << "{| 2 - Ford-Fulkerson                        |}" << "\n";
+        cout << "{| 2 - Floyd-Warshall                        |}" << "\n";
         cout << "{|-------------------------------------------|}" << "\n";
         cout << "{| 3 - Opcoes                                |}" << "\n";
         cout << "{| 0 - Sair                                  |}" << "\n";
@@ -381,7 +381,7 @@ void gcpMenu(bool direcionado){
     grafo:
         tipo_entrada = gcpmenu01(tipo_entrada, direcionado);
 
-        if (tipo_entrada == 4){
+        if (tipo_entrada == (direcionado ? 3 : 4)){
             cout << "\nQuer imprimir o grafo gerado ao final?\n";
             cout << "  1 - Sim.\n";
             cout << "  0 - Nao.\n";
@@ -389,9 +389,9 @@ void gcpMenu(bool direcionado){
             tipo_entrada = -1;
         }
 
-    } while (tipo_entrada < 0 || tipo_entrada > 4);
+    } while (tipo_entrada < 0 || tipo_entrada > (direcionado ? 3 : 4));
 
-    if (tipo_entrada == 3) {
+    if (tipo_entrada == 3 && !direcionado) {
         executar_estudo_rede_colaboracao();
         return;
     }
@@ -412,8 +412,11 @@ void gcpMenu(bool direcionado){
 
     if (direcionado) {
     caminho = "instancias/grafo_N_" + to_string(select) + ".txt";
-    string pasta_saida = (tipo_entrada == 1) ? "Saidas/BellmanFord/" : "Saidas/FordFulkerson/";
-    saida = pasta_saida + "grafo_N_" + to_string(select) + "_" + (tipo_entrada == 1 ? "bellmanford.txt" : "fordfulkerson.txt");
+    string pasta_saida = tipo_entrada == 1 ? "Saidas/BellmanFord/" :
+                                             "Saidas/FloydWarshall/";
+    string algoritmo = tipo_entrada == 1 ? "bellmanford" : "floydwarshall";
+    saida = pasta_saida + "grafo_N_" + to_string(select) + "_" +
+            algoritmo + ".txt";
     } else {
     // caminhos e arquivos de saída (pastas criadas em gera_pastas())
     caminho = "instancias/grafo_W_" + to_string(select) + ".txt";
@@ -430,7 +433,7 @@ void gcpMenu(bool direcionado){
         }break;
 
         case 2:{
-            FordFulkerson(caminho, saida);
+            FloydWarshallMenu(caminho, saida);
         }break;
         }//fim switch
     } else {

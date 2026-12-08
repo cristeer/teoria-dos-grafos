@@ -76,12 +76,12 @@ vector<int> caminho_minimo(const vector<int>& pai, int t);
 bool salvar_dijkstra(const string& caminho_saida, int vertices, int s,
                      const vector<double>& dist, const vector<int>& pai);
 
-//////////////////////
-
 // Algoritmo de Bellman-Ford (grafos com peso negativo)
 void belman_ford(const string& caminho, const string& saida, int origem, int destino);
 
-// Algoritmo de Ford-Fulkerson (fluxo máximo)
-void ford_fulkerson(const string& caminho, const string& saida);
+bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,vector<vector<double>>& dist, vector<vector<int>>& pai, bool& tem_ciclo_negativo);
+
+// Reconstrói o caminho da origem ao destino; vazio se inalcançavel ou indefinido.
+vector<int> caminho_minimo_floyd(const vector<vector<double>>& dist, const vector<vector<int>>& pai, int origem, int destino);
 
 #endif
