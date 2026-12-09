@@ -375,7 +375,7 @@ void gcpMenu(bool direcionado){
     if (!arquivo.is_open()){
         cerr << "Erro ao abrir o arquivo: " << endl;
         return;
-    }
+    }arquivo.close();
 
     do{
     grafo:

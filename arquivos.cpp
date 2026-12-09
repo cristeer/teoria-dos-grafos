@@ -356,3 +356,4 @@ bool ler_grafo_matriz(const string& caminho, int& vertices, matriz_adj_ponderada
     }
     return true;
 }
+

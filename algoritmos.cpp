@@ -453,8 +453,7 @@ void fila_heap_iniciar(fila_distancias& f, int vertices) {
 }
 
 //---------- Algoritmo (UMA única implementação) ----------
-void dijkstra_generico(int s, int vertices, const lista_adj_ponderada& adj,
-                       fila_distancias& fila, vector<int>& pai) {
+void dijkstra_generico(int s, int vertices, const lista_adj_ponderada& adj, fila_distancias& fila, vector<int>& pai) {
     pai.assign(vertices + 1, -1);
     pai[s] = 0;                       // raiz (mesma convenção da BFS/DFS)
     fila.atualizar(fila, s, 0.0);
@@ -484,8 +483,7 @@ bool grafo_tem_peso_negativo(int vertices, const lista_adj_ponderada& adj) {
     return false;
 }
 
-bool dijkstra_lista(int s, int vertices, const lista_adj_ponderada& adj, int tipo_fila,
-                    vector<double>& dist, vector<int>& pai) {
+bool dijkstra_lista(int s, int vertices, const lista_adj_ponderada& adj, int tipo_fila, vector<double>& dist, vector<int>& pai) {
     if (s < 1 || s > vertices) {
         cout << "Vertice inicial invalido.\n";
         return false;
@@ -513,8 +511,7 @@ vector<int> caminho_minimo(const vector<int>& pai, int t) {
     return caminho;
 }
 
-bool salvar_dijkstra(const string& caminho_saida, int vertices, int s,
-                     const vector<double>& dist, const vector<int>& pai) {
+bool salvar_dijkstra(const string& caminho_saida, int vertices, int s, const vector<double>& dist, const vector<int>& pai) {
     ofstream arq(caminho_saida, ios::out | ios::trunc);
     if (!arq.is_open()) {
         cout << "Erro ao criar o arquivo de caminhos minimos!\n";
@@ -613,6 +610,9 @@ void belman_ford(const string& caminho, const string& saida, int origem, int des
     int noDoCiclo = -1;
     bool cicloNegativo = false;
 
+    // --- calcula tempo de execução ---
+    auto TempoDir = chrono::high_resolution_clock::now();
+
     // Ciclo na árvore de sucessores prox[] => ciclo negativo (O(n)).
     vector<int> visita(n + 1, 0);
     auto achaCiclo = [&]() -> int {
@@ -663,6 +663,20 @@ void belman_ford(const string& caminho, const string& saida, int origem, int des
         }
         atuais.swap(proximos);
     }
+
+    // --- calcula tempo de execução ---
+    auto TempoFim = chrono::high_resolution_clock::now();
+    auto TempoTotal = chrono::duration_cast<chrono::microseconds>(TempoFim - TempoDir);
+    ofstream arquivoD("Agrupamento-Tempo-Direcionados.txt", ios::app);
+    if (!arquivoD.is_open()) {
+        cerr << "Erro: nao foi possivel criar o arquivo de tempo.\n";
+        return;
+    }
+    arquivoD << "\n\n========================= BELLAMN-FORD =========================\n";
+    arquivoD << fixed << setprecision(6);
+    arquivoD << "Bellman-Ford | vertices: " << n << " | arestas: " << m << " | tempo: " << TempoTotal.count() << " microsegundos\n";
+    arquivoD.close();
+
 
     // ------------------------- Saída -------------------------
     ofstream out(saida);
@@ -764,6 +778,7 @@ void belman_ford(const string& caminho, const string& saida, int origem, int des
 }
 
 
+// função auxiliar para o algoritmo de Floyd-Warshall
 bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
                     vector<vector<double>>& dist,
                     vector<vector<int>>& pai,
@@ -828,6 +843,8 @@ bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
     return true;
 }
 
+
+// função auxiliar para reconstruir o caminho mínimo entre dois vértices usando a matriz de pais do algoritmo de Floyd-Warshall
 vector<int> caminho_minimo_floyd(const vector<vector<double>>& dist,
                                  const vector<vector<int>>& pai,
                                  int origem, int destino) {
