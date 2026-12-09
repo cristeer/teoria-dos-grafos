@@ -11,9 +11,6 @@ bool executarDijkstra(string caminho, string saida, int tipo_fila, int imprimir)
 void DijkstraVetor(string caminho, string saida, int imprimir);
 void DijkstraHeap(string caminho, string saida, int imprimir);
 
-
-// Para grafos DIRECIONADOS com peso =========================================================
-
 void BellmanFordMenu(const string& caminho, const string& saida);
 
 void FloydWarshallMenu(const string& caminho, const string& saida);

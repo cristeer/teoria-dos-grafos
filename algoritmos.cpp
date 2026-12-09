@@ -50,7 +50,7 @@ bool salvar_arvore_busca(const string& caminho_saida, int vertices, const vector
     return true;
 }
 
-//================ LISTA DE ADJACENCIA =================
+// LISTA DE ADJACENCIA
 void bfs_lista(int s, int vertices, const lista_adj& adj, vector<int>& pai, vector<int>& nivel, vector<int>& componente_atual, int vertice_destino) {
     queue<int> fila;
     bool encontrado = false;
@@ -113,7 +113,7 @@ void dfs_lista(int s, int vertices, const lista_adj& adj, vector<int>& pai, vect
     }
 }
 
-//======== MATRIZ DE ADJACENCIA ========
+// MATRIZ DE ADJACENCIA 
 void bfs_matriz(int s, int vertices, const matriz_adj& mat, vector<int>& pai, vector<int>& nivel, vector<int>& componente_atual,int vertice_destino) {
     queue<int> fila;
 
@@ -177,7 +177,7 @@ void dfs_matriz(int s, int vertices, const matriz_adj& mat, vector<int>& pai, ve
     }
 }
 
-//====COMPARAÇÃO DE COMPONENTES CONEXAS====
+// COMPARAÇÃO DE COMPONENTES CONEXAS
 static bool comparar_componentes(const vector<int>& a, const vector<int>& b) {
     if (a.size() != b.size())
         return a.size() > b.size();
@@ -251,7 +251,7 @@ bool salvar_componentes_conexas(const string& caminho_saida, const vector<vector
     return true;
 }
 
-//=====GERAR DIÂMETRO=====================
+// GERAR DIÂMETRO
 int diametro_aproximado_lista(int vertices,const lista_adj& adj) {
     int inicio = 1;
 
@@ -346,12 +346,9 @@ int diametro_aproximado_matriz(int vertices,const matriz_adj& mat) {
 }
 
 
-//=====================================================================
-//                    DIJKSTRA (grafos com peso)
-//=====================================================================
+// DIJKSTRA 
 
-//---------- Estrutura 1: VETOR de estimativas ----------
-// atualizar = O(1); extrair_min = varredura O(V)  =>  Dijkstra O(V^2 + E)
+//VETOR de estimativas
 static void vetor_atualizar(fila_distancias& f, int v, double d) {
     f.chave[v] = d;
     f.na_fila[v] = 1;
@@ -390,10 +387,7 @@ void fila_vetor_iniciar(fila_distancias& f, int vertices) {
     f.extrair_min = vetor_extrair_min;
 }
 
-//---------- Estrutura 2: HEAP BINÁRIO com índice de posição ----------
-// pos[v] permite achar v dentro do heap em O(1) e diminuir sua chave em
-// O(log V) ("decrease-key"), sem inserir duplicatas.
-//  =>  Dijkstra O((V + E) log V)
+//HEAP BINÁRIO com índice de posição 
 static void heap_troca(fila_distancias& f, int i, int j) {
     swap(f.heap_v[i], f.heap_v[j]);
     f.pos[f.heap_v[i]] = i;
@@ -531,9 +525,7 @@ bool salvar_dijkstra(const string& caminho_saida, int vertices, int s, const vec
 }
 
 
-//=====================================================================
-//                    ALGORITMOS PARA GRAFOS DIRECIONADOS COM PESO
-//=====================================================================
+// ALGORITMOS PARA GRAFOS DIRECIONADOS COM PESO
 
 namespace {
 constexpr double INF = numeric_limits<double>::infinity();
@@ -583,7 +575,7 @@ void belman_ford(const string& caminho, const string& saida, int origem, int des
     arq.close();
     const size_t m = eu.size();
 
-    // Grafo reverso em formato CSR: para cada w, as arestas (v -> w) que entram.
+    // Grafo reverso, para cada w, as arestas (v -> w) que entram.
     vector<size_t> inicio(n + 2, 0);
     for (size_t i = 0; i < m; ++i) inicio[ev[i] + 1]++;
     for (int v = 1; v <= n + 1; ++v) inicio[v] += inicio[v - 1];
@@ -799,11 +791,14 @@ bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
         }
     }
 
+    // Inicializa distâncias e pais
     dist.assign(vertices + 1, vector<double>(vertices + 1, INF_DIST));
     pai.assign(vertices + 1, vector<int>(vertices + 1, -1));
     for (int i = 1; i <= vertices; ++i) {
         dist[i][i] = 0.0;
         pai[i][i] = 0;
+        
+        // Copia as arestas da lista para a matriz de distâncias
         for (const aresta_ponderada& aresta : adj[i]) {
             if (aresta.peso < dist[i][aresta.destino]) {
                 dist[i][aresta.destino] = aresta.peso;
@@ -812,6 +807,7 @@ bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
         }
     }
 
+    // Tenta cada vértice k como intermediário
     for (int k = 1; k <= vertices; ++k) {
         for (int i = 1; i <= vertices; ++i) {
             if (dist[i][k] == INF_DIST) continue;
@@ -826,6 +822,7 @@ bool floyd_warshall(int vertices, const lista_adj_ponderada& adj,
         }
     }
 
+    // Marca pares afetados por ciclos negativos
     for (int k = 1; k <= vertices; ++k) {
         if (dist[k][k] >= 0.0) continue;
         tem_ciclo_negativo = true;

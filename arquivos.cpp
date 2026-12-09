@@ -201,10 +201,6 @@ bool gerar_informacoes_lista(const string &caminhoSaida, int vertices, const lis
         mediana = (graus[(vertices / 2) - 1] + graus[vertices / 2]) / 2.0;
     }
 
-    // =================================================================================
-    // ESCRITA DO ARQUIVO
-    // =================================================================================
-
     arq << "{{=====}} [  INFORMAÇÕES DO GRAFO  ] {{=====}}\n";
     arq << "Numero de vértices: " << vertices << "\n";
     arq << "Numero de arestas: " << numeroArestas << "\n\n";
@@ -295,10 +291,6 @@ bool gerar_informacoes_matriz(const string& caminhoSaida,int vertices,const matr
         // Número par de vértices
         mediana =(graus[(vertices / 2) - 1] +graus[vertices / 2]) / 2.0;
     }
-
-    // =================================================================================
-    // ESCRITA DO ARQUIVO
-    // =================================================================================
 
     arq << "{{=====}} [  INFORMAÇÕES DO GRAFO  ] {{=====}}\n";
     arq << "Numero de vértices: "<< vertices << "\n";

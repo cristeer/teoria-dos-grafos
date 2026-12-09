@@ -261,14 +261,6 @@ void DijkstraHeap(string caminho, string saida, int imprimir){
     executarDijkstra(caminho, saida, FILA_HEAP, imprimir);
 }
 
-
-
-//=========================================================================================================================
-//=========================================================================================================================
-//=========================================================================================================================
-//=========================================================================================================================
-
-
 void BellmanFordMenu(const string& caminho, const string& saida) {
     cout << "\n=== Informe a ORIGEM ===\n";
     int origem;
@@ -283,15 +275,100 @@ void BellmanFordMenu(const string& caminho, const string& saida) {
 }
 
 void FloydWarshallMenu(const string& caminho, const string& saida) {
-    cout << "\nFloyd-Warshall selecionado para: " << caminho << "\n"
-         << "A execucao das consultas e a media de 10 rodadas ainda serao implementadas.\n"
-         << "Arquivo de saida planejado: " << saida << "\n";
+    int vertices = 0;
+    lista_adj_ponderada adj;
+    if (!ler_grafo_lista(caminho, vertices, adj)) return;
+
+    const vector<int> vertices_consulta = {10, 20, 30, 40, 50};
+    for (int vertice : vertices_consulta) {
+        if (vertice > vertices) {
+            cerr << "Nao e possivel consultar o vertice " << vertice
+                 << ": o grafo possui apenas " << vertices << " vertices.\n";
+            return;
+        }
+    }
+
+    const long double dimensao_matriz =
+        static_cast<long double>(vertices) + 1.0L;
+    const long double memoria_matrizes_mb =
+        dimensao_matriz * dimensao_matriz *
+        (sizeof(double) + sizeof(int)) / (1024.0L * 1024.0L);
+    const ios::fmtflags flags_cout = cout.flags();
+    const streamsize precisao_cout = cout.precision();
+    cout << "\nExecutando Floyd-Warshall em " << caminho << " (" << vertices
+         << " vertices).\n"
+         << "O algoritmo completo tem custo O(V^3) e as matrizes ocupam "
+         << fixed << setprecision(1) << memoria_matrizes_mb << " MiB.\n";
+    cout.flags(flags_cout);
+    cout.precision(precisao_cout);
+
+    if (vertices >= 1000) {
+        int continuar = 0;
+        cout << "Esta instancia pode exigir muito tempo e memoria. "
+             << "Continuar? (1 = sim, 0 = nao): ";
+        cin >> continuar;
+        if (continuar != 1) {
+            cout << "Execucao cancelada.\n";
+            return;
+        }
+    }
+
+    vector<vector<double>> dist;
+    vector<vector<int>> pai;
+    bool tem_ciclo_negativo = false;
+    const auto inicio = chrono::steady_clock::now();
+    if (!floyd_warshall(vertices, adj, dist, pai, tem_ciclo_negativo)) {
+        cerr << "Falha ao executar Floyd-Warshall: grafo invalido.\n";
+        return;
+    }
+    const auto fim = chrono::steady_clock::now();
+    const auto tempo_ms =
+        chrono::duration_cast<chrono::milliseconds>(fim - inicio).count();
+
+    ofstream arquivo_saida(saida);
+    if (!arquivo_saida.is_open()) {
+        cerr << "Erro ao abrir o arquivo de saida: " << saida << "\n";
+        return;
+    }
+
+    const auto imprimir_resultados = [&](ostream& out) {
+        const ios::fmtflags flags = out.flags();
+        const streamsize precisao = out.precision();
+        out << "Distancias entre os vertices {10, 20, 30, 40, 50}\n"
+            << "Grafo: " << caminho << "\n"
+            << "Algoritmo: Floyd-Warshall\n"
+            << "Tempo de execucao: " << tempo_ms << " ms\n";
+        if (tem_ciclo_negativo) {
+            out << "Aviso: o grafo possui ciclo negativo; pares afetados "
+                   "nao possuem distancia minima definida.\n";
+        }
+        out << "\nOrigem -> destino | Distancia\n";
+        for (int origem : vertices_consulta) {
+            for (int destino : vertices_consulta) {
+                out << origem << " -> " << destino << " | ";
+                if (dist[origem][destino] == INF_DIST) {
+                    out << "inalcancavel";
+                } else if (dist[origem][destino] == -INF_DIST) {
+                    out << "indefinida (ciclo negativo)";
+                } else {
+                    out << fixed << setprecision(2) << dist[origem][destino];
+                }
+                out << '\n';
+            }
+        }
+        out.flags(flags);
+        out.precision(precisao);
+    };
+
+    imprimir_resultados(cout);
+    imprimir_resultados(arquivo_saida);
+    cout << "\nResultados salvos em: " << saida << "\n";
 }
 
 
 int gcpmenu01 (int tipo_entrada, bool direcionado){
     if (direcionado) {
-        system("cls"); // se for no linux/mac, trocar por "clear"
+        system("cls");
         cout << "\n";
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
         cout << "{|   G R A F O S   D I R E C I O N A D O S   |}" << "\n";
@@ -306,7 +383,7 @@ int gcpmenu01 (int tipo_entrada, bool direcionado){
         cout << "Escolha uma opcao: ";
         cin >> tipo_entrada;
     } else {
-    system("cls"); // se for no linux/mac, trocar por "clear"
+    system("cls"); 
         cout << "\n";
         cout << "{|+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+|}" << "\n";
         cout << "{|       G R A F O S   C O M   P E S O       |}" << "\n";
@@ -435,7 +512,7 @@ void gcpMenu(bool direcionado){
         case 2:{
             FloydWarshallMenu(caminho, saida);
         }break;
-        }//fim switch
+        }
     } else {
         switch (tipo_entrada){
         case 1:{
@@ -445,6 +522,6 @@ void gcpMenu(bool direcionado){
         case 2:{
             DijkstraHeap(caminho, saida, imprimir);
         }break;
-        }//fim switch
-    }//fim else
+        }
+    }
 }
